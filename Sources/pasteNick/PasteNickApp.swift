@@ -34,10 +34,10 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     func applicationDidFinishLaunching(_ notification: Notification) {
         installMenu()
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "square.on.square", accessibilityDescription: "pasteNick")
+            button.image = NSImage(systemSymbolName: "square.on.square", accessibilityDescription: AppInfo.name)
             button.image?.isTemplate = true
-            button.setAccessibilityLabel("pasteNick")
-            button.toolTip = AppVersion.current.map { "pasteNick v\($0)" } ?? "pasteNick"
+            button.setAccessibilityLabel(AppInfo.name)
+            button.toolTip = AppInfo.version.map { "\(AppInfo.name) v\($0)" } ?? AppInfo.name
             button.target = self
             button.action = #selector(toggleFromStatusItem)
         }
@@ -119,7 +119,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
         let window = HistoryWindow(contentRect: NSRect(x: 0, y: 0, width: 412, height: 540),
                                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        window.title = "pasteNick 历史"
+        window.title = "\(AppInfo.name) 历史"
         window.level = .floating
         window.isFloatingPanel = true
         window.becomesKeyOnlyIfNeeded = false
@@ -206,7 +206,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 750, height: 550),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
-        window.title = "pasteNick 设置"
+        window.title = "\(AppInfo.name) 设置"
         window.contentView = host
         window.minSize = NSSize(width: 650, height: 480)
         window.isReleasedWhenClosed = false
@@ -258,11 +258,11 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         let editItem = NSMenuItem()
         menu.items = [appItem, editItem]
 
-        let appMenu = NSMenu(title: "pasteNick")
+        let appMenu = NSMenu(title: AppInfo.name)
         let settingsItem = appMenu.addItem(withTitle: "设置…", action: #selector(openSettings(_:)), keyEquivalent: ",")
         settingsItem.target = self
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "退出 pasteNick", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "退出 \(AppInfo.name)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
 
         let edit = NSMenu(title: "编辑")

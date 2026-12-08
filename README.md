@@ -1,6 +1,6 @@
-# pasteNick
+# PasteNick
 
-pasteNick 是一款原生 macOS 菜单栏剪贴板工具。它自动记录复制历史，支持文字、富文本、链接、图片、文件、颜色和 PDF。可以搜索内容或来源应用，把常用条目收藏起来，也可以用键盘快速取用。
+PasteNick 是一款原生 macOS 菜单栏剪贴板工具。它自动记录复制历史，支持文字、富文本、链接、图片、文件、颜色和 PDF。可以搜索内容或来源应用，把常用条目收藏起来，也可以用键盘快速取用。
 
 **[下载最新版（通用 ZIP）](https://github.com/fanchaot/pasteNick/releases/latest/download/pasteNick-macOS-universal.zip)** · [查看所有版本](https://github.com/fanchaot/pasteNick/releases)
 
@@ -8,9 +8,9 @@ pasteNick 是一款原生 macOS 菜单栏剪贴板工具。它自动记录复制
 
 ## 安装
 
-1. 下载 ZIP 并解压，把 `pasteNick.app` 拖到「应用程序」文件夹。
+1. 下载 ZIP 并解压，把 `PasteNick.app` 拖到「应用程序」文件夹。
 2. 双击打开。点击菜单栏的叠方块图标，或按 **⇧⌘V**，打开剪贴板历史。
-3. 复制一段文字试试。若 macOS 询问是否允许 pasteNick 读取从其他应用复制的内容，允许后再复制一次。
+3. 复制一段文字试试。若 macOS 询问是否允许 PasteNick 读取从其他应用复制的内容，允许后再复制一次。
 
 当前发布包尚未经过 Apple 公证。首次打开若被 macOS 拦截，先尝试打开一次，再到「系统设置 → 隐私与安全性」选择「仍要打开」。[Apple 官方说明](https://support.apple.com/zh-cn/102445)
 
@@ -45,7 +45,7 @@ git clone https://github.com/fanchaot/pasteNick.git
 cd pasteNick
 swift test
 ./scripts/build-app.sh
-open dist/pasteNick.app
+open dist/PasteNick.app
 ```
 
 项目使用 SwiftPM、SwiftUI 和 AppKit。构建脚本默认生成适用于本机架构的应用。可用 `PASTENICK_SIGN_IDENTITY` 或本地 `.pastenick-signing-identity` 文件指定签名身份。未指定时使用临时签名，重建后可能需要重新授予辅助功能权限。

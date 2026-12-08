@@ -16,7 +16,8 @@ trap 'rm -rf "$staging"' EXIT
 swift build --configuration release --product pasteNick
 bin="$(swift build --configuration release --show-bin-path)"
 
-app="$staging/pasteNick.app"
+app="$staging/PasteNick.app"
+destination="$output/PasteNick.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 install -m 755 "$bin/pasteNick" "$app/Contents/MacOS/pasteNick"
 install -m 644 Resources/Info.plist "$app/Contents/Info.plist"
@@ -33,13 +34,17 @@ iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
 
 codesign --force --sign "$sign_identity" "$app"
 codesign --verify --strict "$app"
-if [[ -d "$output/pasteNick.app" ]]; then
-    mv "$output/pasteNick.app" "$staging/previous.app"
+previous="$destination"
+if [[ ! -d "$previous" && -d "$output/pasteNick.app" ]]; then
+    previous="$output/pasteNick.app"
 fi
-if ! mv "$app" "$output/pasteNick.app"; then
+if [[ -d "$previous" ]]; then
+    mv "$previous" "$staging/previous.app"
+fi
+if ! mv "$app" "$destination"; then
     if [[ -d "$staging/previous.app" ]]; then
-        mv "$staging/previous.app" "$output/pasteNick.app"
+        mv "$staging/previous.app" "$previous"
     fi
     exit 1
 fi
-printf '%s\n' "$output/pasteNick.app"
+printf '%s\n' "$destination"

@@ -77,7 +77,7 @@ struct SettingsView: View {
                     }
                 }
                 Text(paste.enabled && paste.isTrusted
-                     ? "从历史取用条目时，pasteNick 会返回原应用并执行粘贴。"
+                     ? "从历史取用条目时，\(AppInfo.name) 会返回原应用并执行粘贴。"
                      : "取用的条目会放到系统剪贴板，可用 ⌘V 粘贴。")
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -101,8 +101,8 @@ struct SettingsView: View {
                 }
             }
 
-            if let version = AppVersion.current {
-                Section("关于 pasteNick") {
+            if let version = AppInfo.version {
+                Section("关于 \(AppInfo.name)") {
                     LabeledContent("版本", value: version)
                 }
             }

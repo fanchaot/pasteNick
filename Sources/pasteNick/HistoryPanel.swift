@@ -42,7 +42,7 @@ struct HistoryPanel: View {
             .padding(.bottom, 10)
 
             if clipboard.accessDenied {
-                notice("请在系统设置中允许 pasteNick 访问剪贴板。", icon: "lock.fill")
+                notice("请在系统设置中允许 \(AppInfo.name) 访问剪贴板。", icon: "lock.fill")
             }
             if let storageError = clipboard.storageError {
                 notice(storageError, icon: "externaldrive.badge.exclamationmark")
@@ -100,12 +100,12 @@ struct HistoryPanel: View {
                     .background(accent.opacity(0.10), in: .rect(cornerRadius: 9))
                     .accessibilityHidden(true)
 
-                Text("pasteNick")
+                Text(AppInfo.name)
                     .font(.system(size: 20, weight: .semibold, design: .monospaced))
                     .tracking(-0.85)
                     .accessibilityAddTraits(.isHeader)
 
-                if let version = AppVersion.current {
+                if let version = AppInfo.version {
                     Text("v\(version)")
                         .font(.system(size: 10, design: .monospaced))
                         .foregroundStyle(.secondary)
@@ -443,7 +443,7 @@ struct HistoryPanel: View {
                 Button("查看历史数据库", action: onDatabase)
                 Button("设置…", action: onSettings)
                 Divider()
-                Button("退出 pasteNick") { NSApp.terminate(nil) }
+                Button("退出 \(AppInfo.name)") { NSApp.terminate(nil) }
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.system(size: 15))
