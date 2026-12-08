@@ -86,12 +86,6 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         }
     }
 
-    func windowDidMove(_ notification: Notification) {
-        guard let window = notification.object as? HistoryWindow, panel === window,
-              window.wasUserDragged else { return }
-        draggedPanelOrigin = window.frame.origin
-    }
-
     func windowWillClose(_ notification: Notification) {
         if notification.object as? NSWindow === settingsWindow { shortcut.cancelRecording() }
     }
@@ -180,6 +174,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     private func closePanel() {
         guard let window = panel else { return }
+        if window.wasUserDragged { draggedPanelOrigin = window.frame.origin }
         panel = nil
         panelSourcePID = nil
         pasteTarget = nil
@@ -309,6 +304,8 @@ struct PanelDragRegion: NSViewRepresentable {
     func updateNSView(_ nsView: DragView, context: Context) {}
 
     final class DragView: NSView {
+        private var dragOffset: NSPoint?
+
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
         override func resetCursorRects() {
@@ -316,9 +313,17 @@ struct PanelDragRegion: NSViewRepresentable {
         }
 
         override func mouseDown(with event: NSEvent) {
-            guard let panel = window as? HistoryWindow else { return }
-            panel.wasUserDragged = true
-            panel.performDrag(with: event)
+            guard window is HistoryWindow else { return }
+            dragOffset = event.locationInWindow
         }
+
+        override func mouseDragged(with event: NSEvent) {
+            guard let panel = window as? HistoryWindow, let dragOffset else { return }
+            let pointer = panel.convertPoint(toScreen: event.locationInWindow)
+            panel.wasUserDragged = true
+            panel.setFrameOrigin(NSPoint(x: pointer.x - dragOffset.x, y: pointer.y - dragOffset.y))
+        }
+
+        override func mouseUp(with event: NSEvent) { dragOffset = nil }
     }
 }
