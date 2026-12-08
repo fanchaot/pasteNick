@@ -28,6 +28,18 @@ struct ClipboardEntry: Codable, Identifiable, Equatable, Sendable {
         return ClipboardPayload.color(fromHex: text) == nil ? .text : .color
     }
 
+    var panelTitle: String {
+        if payload?.kind == .file {
+            let paths = text.split(separator: "\n")
+            if let first = paths.first, first.hasPrefix("/") {
+                let name = URL(fileURLWithPath: String(first)).lastPathComponent
+                if !name.isEmpty { return paths.count == 1 ? name : "\(name) 等 \(paths.count) 项" }
+            }
+        }
+        return text.prefix(240).split(whereSeparator: \.isNewline).joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+    }
+
     static func webURL(in text: String) -> URL? {
         let candidate = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !candidate.contains(where: \.isWhitespace),

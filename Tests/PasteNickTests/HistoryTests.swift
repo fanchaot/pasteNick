@@ -3,6 +3,19 @@ import XCTest
 @testable import pasteNick
 
 final class HistoryTests: XCTestCase {
+    func testPanelShowsFileNamesWhileHistoryRetainsFullPaths() {
+        let payload = ClipboardPayloadReference(digest: "fixture", kind: .file, byteCount: 20)
+        let path = "/Fixtures/Reports/Quarterly summary.pdf"
+        let single = ClipboardEntry(text: path, copiedAt: .now, payload: payload)
+        let paths = path + "\n/Fixtures/Reports/Appendix.pdf"
+        let group = ClipboardEntry(text: paths, copiedAt: .now, payload: payload)
+
+        XCTAssertEqual(single.panelTitle, "Quarterly summary.pdf")
+        XCTAssertEqual(group.panelTitle, "Quarterly summary.pdf 等 2 项")
+        XCTAssertEqual(group.text, paths)
+        XCTAssertEqual(ClipboardEntry(text: path, copiedAt: .now).panelTitle, path)
+    }
+
     func testDeduplicationKeepsFavoriteAndPreservesOriginalText() throws {
         var history = History()
         let text = "  Café\n第二行  "

@@ -16,12 +16,13 @@ struct HistoryPanel: View {
     @FocusState private var searchFocused: Bool
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage(AppTheme.storageKey) private var theme = AppTheme.initial
+    @State private var hoveredEntryID: ClipboardEntry.ID?
 
     private var accent: Color { theme.accent(for: colorScheme) }
-    private var surface: Color { colorScheme == .dark ? Color(red: 0.10, green: 0.13, blue: 0.14)
-        : Color(red: 0.97, green: 0.97, blue: 0.94) }
+    private var surface: Color { colorScheme == .dark ? Color(red: 0.11, green: 0.12, blue: 0.13)
+        : Color(red: 0.985, green: 0.985, blue: 0.975) }
     private var field: Color { colorScheme == .dark ? .white.opacity(0.07) : .white.opacity(0.85) }
-    private var line: Color { .primary.opacity(0.09) }
+    private var line: Color { .primary.opacity(0.08) }
     private var willPaste: Bool { canPasteInTarget && directPaste.enabled && directPaste.isTrusted }
     private var actionLabel: String { willPaste ? "粘贴" : "复制" }
 
@@ -31,14 +32,14 @@ struct HistoryPanel: View {
         let entries = navigation.results(in: history, for: query)
 
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 11) {
                 header
                 searchField
                 filters
             }
             .padding(.horizontal, 18)
-            .padding(.top, 17)
-            .padding(.bottom, 12)
+            .padding(.top, 15)
+            .padding(.bottom, 10)
 
             if clipboard.accessDenied {
                 notice("请在系统设置中允许 pasteNick 访问剪贴板。", icon: "lock.fill")
@@ -93,21 +94,24 @@ struct HistoryPanel: View {
         HStack(spacing: 10) {
             HStack(spacing: 9) {
                 Image(systemName: "square.on.square")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(accent)
-                    .frame(width: 36, height: 36)
-                    .background(accent.opacity(0.13), in: .rect(cornerRadius: 10))
+                    .frame(width: 32, height: 32)
+                    .background(accent.opacity(0.10), in: .rect(cornerRadius: 9))
                     .accessibilityHidden(true)
 
                 Text("pasteNick")
-                    .font(.system(size: 22, weight: .semibold, design: .monospaced))
-                    .tracking(-1.05)
+                    .font(.system(size: 20, weight: .semibold, design: .monospaced))
+                    .tracking(-0.85)
                     .accessibilityAddTraits(.isHeader)
 
                 if let version = AppVersion.current {
                     Text("v\(version)")
                         .font(.system(size: 10, design: .monospaced))
                         .foregroundStyle(.secondary)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 3)
+                        .background(.primary.opacity(0.045), in: .rect(cornerRadius: 4))
                         .accessibilityLabel("版本 \(version)")
                 }
                 Spacer(minLength: 0)
@@ -158,7 +162,7 @@ struct HistoryPanel: View {
         .frame(height: 36)
         .background(field, in: .rect(cornerRadius: 9))
         .overlay(RoundedRectangle(cornerRadius: 9)
-            .strokeBorder(searchFocused ? accent.opacity(0.6) : line))
+            .strokeBorder(searchFocused ? accent.opacity(0.46) : line))
     }
 
     private var filters: some View {
@@ -207,13 +211,13 @@ struct HistoryPanel: View {
             let selected = navigation.selected(in: entries)?.id
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(spacing: 4) {
+                    LazyVStack(spacing: 3) {
                         ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                             row(entry, index: index, selected: entry.id == selected)
                         }
                     }
                     .scrollTargetLayout()
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 10)
                     .padding(.vertical, 8)
                 }
                 .scrollPosition(id: $navigation.topVisibleID)
@@ -227,67 +231,61 @@ struct HistoryPanel: View {
     }
 
     private func row(_ entry: ClipboardEntry, index: Int, selected: Bool) -> some View {
-        let host = entry.webURL?.host
-        let preview = entry.text.prefix(240).split(whereSeparator: \.isNewline).joined(separator: "  ")
-        let showThumbnail = entry.kind == .image || (entry.payload != nil && entry.payload?.hasThumbnail != false)
+        let title = entry.panelTitle
+        let kind = entry.kind
+        let hovered = hoveredEntryID == entry.id
         let sourceCaption = entry.source.map { "\n\($0.caption)" } ?? ""
 
-        return HStack(spacing: 4) {
+        return HStack(spacing: 2) {
             Button { onUse(entry) } label: {
-                HStack(spacing: 10) {
-                    if let source = entry.source {
-                        ClipboardSourceIcon(source: source, size: showThumbnail ? 20 : 26)
-                            .frame(width: showThumbnail ? 22 : 42)
-                    }
-                    if entry.source == nil || showThumbnail {
-                        ClipboardThumbnailView(entry: entry, clipboard: clipboard)
-                    }
+                HStack(spacing: 9) {
+                    rowArtwork(entry, kind: kind)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(preview.trimmingCharacters(in: .whitespaces))
+                        Text(title)
                             .font(.system(size: 13, weight: .medium))
+                            .truncationMode(kind == .file ? .middle : .tail)
                             .lineLimit(1)
-                        HStack(spacing: 5) {
-                            if let source = entry.source {
-                                Text(source.label)
-                                    .layoutPriority(1)
-                                Text("·").accessibilityHidden(true)
-                            }
-                            if let host {
-                                Text(host)
-                            } else if entry.kind == .text || preview == entry.kind.title {
-                                Text(entry.copiedAt, format: .dateTime.month().day().hour().minute())
-                            } else {
-                                Text(entry.kind.title)
-                            }
-                        }
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        rowSubtitle(entry, kind: kind, title: title)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                    if index < 10 {
-                        Text(index == 9 ? "⌘0" : "⌘\(index + 1)")
-                            .font(.system(size: 10, weight: .medium, design: .monospaced))
-                            .foregroundStyle(selected ? accent : .secondary)
-                            .accessibilityHidden(true)
-                    }
+                    Text(index == 9 ? "⌘0" : "⌘\(index + 1)")
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundStyle(selected ? accent : .secondary)
+                        .opacity(index < 10 ? 1 : 0)
+                        .monospacedDigit()
+                        .frame(width: 24)
+                        .accessibilityHidden(true)
                 }
-                .padding(.horizontal, 7)
-                .frame(height: 46)
+                .padding(.leading, 5)
+                .padding(.trailing, 2)
+                .frame(height: 47)
+                .contentShape(.rect)
             }
-            .buttonStyle(PanelButton(tint: accent.opacity(0.11)))
+            .buttonStyle(.plain)
             .help((willPaste ? "粘贴到原应用" : "复制到剪贴板") + sourceCaption)
-            .accessibilityLabel("\(actionLabel) \(entry.text.prefix(120))\(sourceCaption)")
+            .accessibilityLabel("\(actionLabel) \(title.prefix(120))\(sourceCaption)")
             .accessibilityAddTraits(selected ? .isSelected : [])
 
             rowAction(entry.isFavorite ? "取消收藏" : "收藏条目", icon: entry.isFavorite ? "star.fill" : "star",
                       color: entry.isFavorite ? accent : .secondary) { clipboard.toggleFavorite(entry.id) }
+                .opacity(entry.isFavorite || selected || hovered ? 1 : 0.65)
             rowAction("删除条目", icon: "trash", color: .secondary) { clipboard.delete(entry.id) }
+                .opacity(selected || hovered ? 1 : 0.65)
         }
-        .padding(.trailing, 3)
-        .background(selected ? accent.opacity(0.13) : .clear, in: .rect(cornerRadius: 9))
+        .padding(.trailing, 5)
+        .background(selected ? accent.opacity(0.12) : hovered ? Color.primary.opacity(0.035) : .clear,
+                    in: .rect(cornerRadius: 9))
+        .overlay {
+            if selected {
+                RoundedRectangle(cornerRadius: 9).strokeBorder(accent.opacity(0.16)).allowsHitTesting(false)
+            }
+        }
+        .onHover { isHovered in
+            if isHovered { hoveredEntryID = entry.id }
+            else if hoveredEntryID == entry.id { hoveredEntryID = nil }
+        }
         .contextMenu {
             Button("预览") { navigation.showPreview(entry) }
             if willPaste { Button("粘贴到原应用") { onUse(entry) } }
@@ -299,6 +297,54 @@ struct HistoryPanel: View {
             Divider()
             Button("删除条目", role: .destructive) { clipboard.delete(entry.id) }
         }
+    }
+
+    private func rowArtwork(_ entry: ClipboardEntry, kind: ClipboardKind) -> some View {
+        let showsThumbnail = kind == .image || entry.payload?.hasThumbnail == true ||
+            (kind == .file && entry.payload?.hasThumbnail == nil)
+        return ZStack(alignment: .bottomLeading) {
+            if showsThumbnail || entry.source == nil {
+                ClipboardThumbnailView(entry: entry, clipboard: clipboard)
+                    .frame(width: 42, height: 35)
+            }
+            if let source = entry.source {
+                if showsThumbnail {
+                    ClipboardSourceIcon(source: source, size: 14)
+                        .padding(2)
+                        .background(surface, in: .rect(cornerRadius: 5))
+                } else {
+                    ClipboardSourceIcon(source: source, size: 25)
+                        .frame(width: 42, height: 35)
+                }
+            }
+        }
+        .frame(width: 42, height: 35)
+    }
+
+    private func rowSubtitle(_ entry: ClipboardEntry, kind: ClipboardKind, title: String) -> some View {
+        HStack(spacing: 5) {
+            if let source = entry.source {
+                if source.attribution == .inferred {
+                    Image(systemName: "questionmark.circle")
+                        .font(.system(size: 8, weight: .medium))
+                        .accessibilityHidden(true)
+                }
+                Text(source.name)
+                Text("·").accessibilityHidden(true)
+            }
+            if let host = entry.webURL?.host {
+                Text(host).layoutPriority(1)
+            } else if kind == .text || title == kind.title {
+                Text(entry.copiedAt, format: Calendar.current.isDateInToday(entry.copiedAt)
+                     ? .dateTime.hour().minute() : .dateTime.month().day())
+                    .fixedSize(horizontal: true, vertical: false)
+            } else {
+                Text(kind.title).fixedSize(horizontal: true, vertical: false)
+            }
+        }
+        .font(.system(size: 11))
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
     }
 
     private func previewView(_ entry: ClipboardEntry) -> some View {

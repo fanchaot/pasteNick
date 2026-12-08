@@ -37,7 +37,7 @@ struct ClipboardThumbnailView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(width: 42, height: 36)
+        .frame(width: 38, height: 33)
         .background(Color.primary.opacity(0.055), in: .rect(cornerRadius: 7))
         .clipShape(.rect(cornerRadius: 7))
         .accessibilityHidden(true)
